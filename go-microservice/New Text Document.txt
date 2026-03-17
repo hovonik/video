@@ -1,0 +1,5 @@
+cd go-microservice
+go mod init microservice
+go get github.com/jmoiron/sqlx
+go get github.com/ClickHouse/clickhouse-go/v2
+go get github.com/streadway/amqp

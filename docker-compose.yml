@@ -1,0 +1,34 @@
+version: '3.9'
+
+services:
+  rabbitmq:
+    image: rabbitmq:3.11-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: user
+      RABBITMQ_DEFAULT_PASS: pass
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:23.7
+    container_name: clickhouse
+    ports:
+      - "9000:9000"
+      - "8123:8123"
+    volumes:
+      - ./clickhouse-init:/docker-entrypoint-initdb.d
+
+  go-microservice:
+    build: ./go-microservice
+    container_name: go-microservice
+    ports:
+      - "8082:8082"
+    depends_on:
+      - rabbitmq
+      - clickhouse
+    environment:
+      RABBITMQ_URL: amqp://user:pass@rabbitmq:5672/
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_PORT: 9000
